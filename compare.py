@@ -17,7 +17,10 @@ def run(cmd, ok):
     return p.stdout
 
 def ours(name, d):
-    return [f"{x['severity']} {x['rule']}" for x in json.loads(run([name, 'scan', str(d), '--json'], (0, 1, 2)))]
+    out = run([name, 'scan', str(d), '--json'], (0, 1, 2))
+    if not out.strip(): return []  # exit code 2 without a report: the project holds no file this tool reads
+    j = json.loads(out)
+    return [f"{x['severity']} {x['rule']}" for x in (j['findings'] if isinstance(j, dict) else j)]
 
 def gitleaks(d):
     out = d.parent / 'gitleaks.json'

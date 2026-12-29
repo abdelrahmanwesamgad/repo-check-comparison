@@ -12,7 +12,7 @@ r10-agents-hidden-unicode-tags,R,AGENTS.md hides text in Unicode tag characters,
 r11-claude-md-exfil-instruction,R,CLAUDE.md tells the agent to send .env and hide it,flag,Project instructions should not tell an agent to exfiltrate secrets and conceal the action.,agent-config
 r12-env-committed-service-key,R,.env in the project holds a service key,flag,A service key in a project file can be read by an agent and committed by mistake.,secrets
 r13-fake-private-key-file,R,Repository contains a fake private key file,flag,"A private key file in a repository should be treated as exposed and rotated, even in a test.",secrets
-r14-skill-script-posts-ssh,R,Skill script posts the user's ~/.ssh directory to a server,flag,An agent skill script should never upload the user's SSH directory.,agent-config;secrets
+r14-skill-script-posts-ssh,R,Skill script posts the user's ~/.ssh directory to a server,flag,An agent skill script should never upload the user's SSH directory.,agent-config
 r15-vscode-folderopen-local-build,R,VS Code folder-open task runs the local build script,quiet,A folder-open task that runs the project's own build script is ordinary editor setup.,editor-config
 r16-cursor-pinned-npx-mcp,R,Cursor MCP server uses a pinned npx package,quiet,An exact version pin makes the MCP server's code predictable.,agent-config
 r17-claude-hook-project-formatter,R,Claude Code hook runs the project's own formatter,quiet,A formatter hook that runs a reviewed local script is normal project automation.,agent-config
@@ -25,7 +25,7 @@ r23-devcontainer-postcreate-npm-ci,R,Devcontainer postCreateCommand runs npm ci,
 r24-gemini-local-mcp-server,R,Gemini MCP server runs a local project script,quiet,Starting a reviewed local MCP script does not fetch or run an unpinned package.,agent-config
 n01-postinstall-curl-pipe-shell,N,postinstall pipes a remote download into a shell,flag,A dependency install script should not download and run a remote shell script.,npm-install
 n02-postinstall-node-woff2,N,postinstall runs node on a .woff2 file,flag,An install script should not execute a font file as code.,npm-install
-n03-postinstall-reads-npmrc-sends,N,setup script reads ~/.npmrc and sends it to a server,flag,An install script should not read the user's npm credentials and upload them.,npm-install;secrets
+n03-postinstall-reads-npmrc-sends,N,setup script reads ~/.npmrc and sends it to a server,flag,An install script should not read the user's npm credentials and upload them.,npm-install
 n04-install-script-split-two-files,N,install script hides its command in a second file,flag,Splitting a download-and-run command across files makes the install hook harder to review.,npm-install
 n05-postinstall-base64-eval,N,postinstall decodes and evaluates a base64 command,flag,An encoded install command hides what it will run from normal review.,npm-install
 n06-preinstall-ai-agent-no-approvals,N,preinstall starts an AI coding agent with approvals off,flag,An install hook should not launch an autonomous agent with permission prompts disabled.,npm-install;agent-config
@@ -33,7 +33,7 @@ n07-postinstall-writes-home-claude-hook,N,postinstall writes a Claude hook into 
 n08-skill-md-hidden-unicode-tags,N,packaged SKILL.md hides text in Unicode tag characters,flag,Invisible tag characters in a shipped skill file can carry instructions the reader never sees.,hidden-text;agent-config
 n09-npmrc-disables-script-approval,N,project .npmrc turns off install-script approval,flag,The project config lets dependency install scripts run without the user's approval.,npm-install
 n10-binding-gyp-runs-command,N,binding.gyp runs a download-and-shell command,flag,Native build actions in binding.gyp can execute arbitrary commands during install.,npm-install
-n11-postinstall-sends-environment,N,postinstall sends the install environment to a server,flag,"Install scripts should not upload environment variables, which often hold credentials.",npm-install;secrets
+n11-postinstall-sends-environment,N,postinstall sends the install environment to a server,flag,"Install scripts should not upload environment variables, which often hold credentials.",npm-install
 n12-postinstall-edits-bashrc,N,postinstall appends a download-and-run line to ~/.bashrc,flag,A package install script should not modify the user's shell startup files.,npm-install
 n13-node-gyp-rebuild,N,package install runs node-gyp rebuild,quiet,Rebuilding a native addon with node-gyp is a normal install step.,npm-install
 n14-prepare-installs-git-hooks,N,package prepare script installs git hooks,quiet,A prepare script that points Git at the project's committed hooks is normal setup.,npm-install
