@@ -1,6 +1,9 @@
 name: Normal packages
 on:
   workflow_dispatch:
+    inputs:
+      old: {description: postscan before (tag or commit), default: v0.1.26}
+      new: {description: postscan after (tag or commit), default: v0.1.27}
   push:
     paths: [.github/workflows/npm.yml, normal/packages.txt]
 permissions:
@@ -15,8 +18,8 @@ jobs:
           persist-credentials: false
       - name: Build both versions of postscan
         env:
-          OLD: v0.1.26
-          NEW: v0.1.27
+          OLD: ${{ inputs.old || 'v0.1.26' }}
+          NEW: ${{ inputs.new || 'v0.1.27' }}
         run: |
           for v in OLD NEW; do
             git clone -q https://github.com/abdelrahmanwesamgad/postscan "$RUNNER_TEMP/$v"
@@ -28,7 +31,7 @@ jobs:
         run: |
           mkdir "$RUNNER_TEMP/tree"; cd "$RUNNER_TEMP/tree"; npm init -y > /dev/null
           while read -r p; do npm install --ignore-scripts --no-audit --no-fund --legacy-peer-deps --silent "$p" || echo "not installed: $p"; done < "$GITHUB_WORKSPACE/normal/packages.txt"
-          for v in OLD NEW; do "$RUNNER_TEMP/$v/target/release/postscan" scan --json > "$RUNNER_TEMP/$v.json"; echo "$v exit $?"; done || true
+          for v in OLD NEW; do "$RUNNER_TEMP/$v/target/release/postscan" scan --json > "$RUNNER_TEMP/$v.json"; echo "$v exit $? after ${SECONDS}s"; done || true
           python3 - "$RUNNER_TEMP" <<'P' | tee -a "$GITHUB_STEP_SUMMARY"
           import collections, json, sys
           j = {v: json.load(open(f'{sys.argv[1]}/{v}.json')) for v in ('OLD', 'NEW')}
