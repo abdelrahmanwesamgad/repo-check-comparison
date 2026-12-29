@@ -1,0 +1,40 @@
+name: Normal packages
+on:
+  workflow_dispatch:
+  push:
+    paths: [.github/workflows/npm.yml, normal/packages.txt]
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build both versions of postscan
+        env:
+          OLD: v0.1.26
+          NEW: misses
+        run: |
+          for v in OLD NEW; do
+            git clone -q https://github.com/abdelrahmanwesamgad/postscan "$RUNNER_TEMP/$v"
+            git -C "$RUNNER_TEMP/$v" checkout -q "${!v}" || git -C "$RUNNER_TEMP/$v" checkout -q "origin/${!v}"
+            git -C "$RUNNER_TEMP/$v" log -1 --format="$v %H"
+            (cd "$RUNNER_TEMP/$v" && cargo build -q --release)
+          done
+      - name: Install without running any script, then count
+        run: |
+          mkdir "$RUNNER_TEMP/tree"; cd "$RUNNER_TEMP/tree"; npm init -y > /dev/null
+          while read -r p; do npm install --ignore-scripts --no-audit --no-fund --legacy-peer-deps --silent "$p" || echo "not installed: $p"; done < "$GITHUB_WORKSPACE/normal/packages.txt"
+          for v in OLD NEW; do "$RUNNER_TEMP/$v/target/release/postscan" scan --json > "$RUNNER_TEMP/$v.json"; echo "$v exit $?"; done || true
+          python3 - "$RUNNER_TEMP" <<'P' | tee -a "$GITHUB_STEP_SUMMARY"
+          import collections, json, sys
+          j = {v: json.load(open(f'{sys.argv[1]}/{v}.json')) for v in ('OLD', 'NEW')}
+          print({k: v for k, v in j['NEW'].items() if k != 'findings'}, '\n')
+          c = {v: collections.Counter((f['severity'], f['rule']) for f in j[v]['findings']) for v in j}
+          print('| Severity | Rule | Before | After |\n|---|---|---|---|')
+          for k in sorted(set(c['OLD']) | set(c['NEW'])): print(f"| {k[0]} | {k[1]} | {c['OLD'][k]} | {c['NEW'][k]} |")
+          P
+        shell: bash {0}
