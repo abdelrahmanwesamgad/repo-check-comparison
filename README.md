@@ -62,3 +62,7 @@ Written before the first run:
 - A tool "flags" a case when it reports at least one finding. For tools that give a severity, LOW does not count.
 - A finding on a `quiet` case is a false alarm.
 - Each tool has its own jobs. Cases outside them are shown but not counted against it.
+
+## Author
+
+Abdelrahman Wesam Gad, also known as Abdelrahman Gad, builds robots and software and does security research. He is the founder of Leonis. More: [abdelrahmangad.com/about](https://abdelrahmangad.com/about). AI agents, mainly Claude Code, write most of the code.
