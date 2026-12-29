@@ -34,11 +34,12 @@ jobs:
           curl -fsSLO "https://github.com/aquasecurity/trivy/releases/download/v$TRIVY/trivy_${TRIVY}_Linux-64bit.tar.gz"
           printf '%s\n' "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  gitleaks_${GITLEAKS}_linux_x64.tar.gz" "c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6  trivy_${TRIVY}_Linux-64bit.tar.gz" | sha256sum -c
           tar -xzf gitleaks_*.tar.gz gitleaks && tar -xzf trivy_*.tar.gz trivy
-          python3 -m venv g && g/bin/pip install -q "guarddog==$GUARDDOG"
+          PY=$(ls -d "$RUNNER_TOOL_CACHE"/Python/3.12.*/x64/bin/python3 | tail -1)
+          "$PY" -m venv g && g/bin/pip install -q "guarddog==$GUARDDOG"
           echo "$PWD" >> "$GITHUB_PATH"; echo "$PWD/g/bin" >> "$GITHUB_PATH"
           printf 'agentaudit %s\npostscan %s\ngitleaks %s\ntrivy %s\nguarddog %s\n' "$AGENTAUDIT" "$POSTSCAN" "$GITLEAKS" "$TRIVY" "$GUARDDOG" > "$GITHUB_WORKSPACE/versions.txt"
       - run: python3 validate.py
       - run: python3 compare.py run | tee -a "$GITHUB_STEP_SUMMARY"
         shell: bash
-      - if: always()
-        run: cat results/run.json
+      - if: ${{ !cancelled() }}
+        run: cat results/run.json || true
