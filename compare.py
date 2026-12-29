@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Runs every checker on every case, one case at a time. Usage: compare.py <label>. Runs nothing from the cases."""
+"""Runs every checker on every case, one case at a time. Usage: compare.py <label> <first letters of the case ids>. Runs nothing from the cases."""
 import csv, json, pathlib, shutil, subprocess, sys, tempfile
 root = pathlib.Path(__file__).parent
 JOBS = {  # what each tool says it is for, in the words of cases.csv
@@ -42,7 +42,7 @@ def guarddog(d):
     return found
 
 TOOLS = {'agentaudit': lambda d: ours('agentaudit', d), 'postscan': lambda d: ours('postscan', d), 'gitleaks': gitleaks, 'trivy': trivy, 'guarddog': guarddog}
-cases = list(csv.DictReader(open(root / 'cases.csv')))
+cases = [c for c in csv.DictReader(open(root / 'cases.csv')) if c['id'][0] in sys.argv[2]]
 res = {}
 for c in cases:
     for t, f in TOOLS.items():

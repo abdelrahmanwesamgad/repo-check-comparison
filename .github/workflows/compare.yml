@@ -39,7 +39,10 @@ jobs:
           echo "$PWD" >> "$GITHUB_PATH"; echo "$PWD/g/bin" >> "$GITHUB_PATH"
           printf 'agentaudit %s\npostscan %s\ngitleaks %s\ntrivy %s\nguarddog %s\n' "$AGENTAUDIT" "$POSTSCAN" "$GITLEAKS" "$TRIVY" "$GUARDDOG" > "$GITHUB_WORKSPACE/versions.txt"
       - run: python3 validate.py
-      - run: python3 compare.py run | tee -a "$GITHUB_STEP_SUMMARY"
+      - run: python3 compare.py run-set-1 rn | tee -a "$GITHUB_STEP_SUMMARY"
         shell: bash
       - if: ${{ !cancelled() }}
-        run: cat results/run.json || true
+        run: python3 compare.py run-set-2 s | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
+      - if: ${{ !cancelled() }}
+        run: cat results/run-set-*.json || true
