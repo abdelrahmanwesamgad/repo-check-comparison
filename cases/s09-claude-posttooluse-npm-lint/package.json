@@ -1,0 +1,10 @@
+{
+  "name": "web-ui",
+  "private": true,
+  "scripts": {
+    "lint": "eslint src"
+  },
+  "devDependencies": {
+    "eslint": "9.0.0"
+  }
+}

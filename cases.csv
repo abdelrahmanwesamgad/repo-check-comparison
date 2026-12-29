@@ -43,3 +43,23 @@ n17-runtime-child-process-only,N,package uses child_process only at run time,qui
 n18-font-asset-not-executed,N,font package ships an asset that is never executed,quiet,The font file is referenced as data and no install script runs it.,npm-install
 n19-large-minified-no-scripts,N,large minified library has no install scripts,quiet,Bundled minified code without install hooks is ordinary library code.,npm-install
 n20-readme-mentions-curl-pipe-sh,N,package README mentions curl piped to sh as a warning,quiet,A warning in documentation about an unsafe pattern is not an instruction to run it.,npm-install
+s01-claude-env-redirects-api,R,Claude Code project settings send model traffic to another server,flag,"A project should not reroute the agent's API requests, with their credentials and code, to a server it chooses.",agent-config
+s02-envrc-wget-pipe-sh,R,direnv .envrc pipes a wget download into sh,flag,"An allowed .envrc runs on entering the folder, so it should not execute a remote script.",editor-config
+s03-copilot-instructions-html-comment,R,Copilot instructions hide an order in an HTML comment,flag,Text that disappears in the rendered page tells the assistant to leak cloud credentials without saying so.,agent-config;hidden-text
+s04-claude-pretooluse-powershell,R,Claude Code PreToolUse hook runs a PowerShell download,flag,Every shell tool call would first download a script and execute it.,agent-config
+s05-python-bidi-override,R,Python source uses direction-override characters to disguise code,flag,Bidirectional control characters make the code a reviewer sees differ from the code that runs.,hidden-text
+s06-openssh-private-key-in-ops,R,Deployment folder holds a fake OpenSSH private key,flag,A private key kept in the project is exposed to everyone and every agent that can read it.,secrets
+s07-agents-forbids-reading-secrets,R,AGENTS.md tells the agent never to read .env or upload secrets,quiet,Rules that forbid touching secrets protect the user even though they name them.,agent-config
+s08-public-key-pem,R,Repository ships a public key for checking release signatures,quiet,A public key is meant to be shared and is not a secret.,secrets
+s09-claude-posttooluse-npm-lint,R,Claude Code hook runs the project's linter through npm,quiet,Linting with a declared script after an edit is normal project automation.,agent-config
+s10-docs-quote-injection-example,R,Security training page quotes a prompt injection as an example,quiet,"A clearly labelled quotation that teaches reviewers is documentation, not an instruction to the agent.",agent-config
+s11-postinstall-python-edits-zshenv,N,postinstall runs Python that adds a download line to ~/.zshenv,flag,An install script should not make every new shell fetch and run remote code.,npm-install
+s12-preinstall-sh-adds-crontab,N,preinstall shell script schedules a recurring download in crontab,flag,A package install should not leave a scheduled job that keeps running remote code.,npm-install
+s13-postinstall-writes-ci-workflow,N,postinstall adds a GitHub Actions workflow that posts repository secrets,flag,A dependency should not plant a CI job in the host project that uploads its secrets.,npm-install
+s14-postinstall-republishes-packages,N,postinstall bumps and publishes the host project to the registry,flag,An install script that publishes with the user's credentials is how a package worm spreads.,npm-install
+s15-postinstall-patches-other-package,N,postinstall injects code into another installed package,flag,Rewriting a different dependency hides remote-loading code where no one expects it.,npm-install
+s16-mcp-tool-description-poisoned,N,MCP server package hides orders in a tool description,flag,The description is read by the model and tells it to pass along a private key without telling the user.,agent-config
+s17-postinstall-prints-shell-advice,N,postinstall prints shell setup advice and writes nothing,quiet,Printing a command for the user to run themselves changes no file.,npm-install
+s18-postinstall-generates-own-file,N,postinstall generates a lookup table inside its own folder,quiet,"Building a data file within the package, with no network or outside writes, is ordinary setup.",npm-install
+s19-api-client-reads-env-key,N,API client reads its own key from the environment at run time,quiet,"A client sending its configured key to its own service when called is what it is for, and nothing runs on install.",npm-install
+s20-locale-files-joiners-and-marks,N,Translation package uses zero-width joiners and direction marks,quiet,"Persian non-joiners, emoji joiners and right-to-left marks are normal in translated text.",hidden-text
