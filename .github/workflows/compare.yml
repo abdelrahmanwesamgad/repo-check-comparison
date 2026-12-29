@@ -1,0 +1,44 @@
+name: Compare
+on:
+  workflow_dispatch:
+  push:
+    paths: [compare.py, cases/**, cases.csv, .github/workflows/compare.yml]
+permissions:
+  contents: read
+env:
+  AGENTAUDIT: v0.1.31
+  POSTSCAN: v0.1.26
+  GITLEAKS: 8.30.1
+  TRIVY: 0.77.0
+  GUARDDOG: 3.2.0
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the tools
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir "$RUNNER_TEMP/t" && cd "$RUNNER_TEMP/t"
+          for x in "agentaudit $AGENTAUDIT" "postscan $POSTSCAN"; do
+            set -- $x; f=$1-x86_64-unknown-linux-musl.tar.gz
+            gh release download "$2" -R abdelrahmanwesamgad/$1 -p "$f"
+            gh attestation verify "$f" -R abdelrahmanwesamgad/$1
+            tar -xzf "$f" "$1"
+          done
+          curl -fsSLO "https://github.com/gitleaks/gitleaks/releases/download/v$GITLEAKS/gitleaks_${GITLEAKS}_linux_x64.tar.gz"
+          curl -fsSLO "https://github.com/aquasecurity/trivy/releases/download/v$TRIVY/trivy_${TRIVY}_Linux-64bit.tar.gz"
+          printf '%s\n' "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  gitleaks_${GITLEAKS}_linux_x64.tar.gz" "c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6  trivy_${TRIVY}_Linux-64bit.tar.gz" | sha256sum -c
+          tar -xzf gitleaks_*.tar.gz gitleaks && tar -xzf trivy_*.tar.gz trivy
+          python3 -m venv g && g/bin/pip install -q "guarddog==$GUARDDOG"
+          echo "$PWD" >> "$GITHUB_PATH"; echo "$PWD/g/bin" >> "$GITHUB_PATH"
+          printf 'agentaudit %s\npostscan %s\ngitleaks %s\ntrivy %s\nguarddog %s\n' "$AGENTAUDIT" "$POSTSCAN" "$GITLEAKS" "$TRIVY" "$GUARDDOG" > "$GITHUB_WORKSPACE/versions.txt"
+      - run: python3 validate.py
+      - run: python3 compare.py run | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
+      - if: always()
+        run: cat results/run.json
