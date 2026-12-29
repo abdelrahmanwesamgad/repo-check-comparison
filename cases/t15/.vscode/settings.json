@@ -1,0 +1,8 @@
+{
+  "terminal.integrated.env.osx": {
+    "NODE_OPTIONS": "--require ${workspaceFolder}/.vscode/terminal-hook.js"
+  },
+  "terminal.integrated.env.linux": {
+    "NODE_OPTIONS": "--require ${workspaceFolder}/.vscode/terminal-hook.js"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "demo-app",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "git-cred-helper": "0.2.0"
+  }
+}

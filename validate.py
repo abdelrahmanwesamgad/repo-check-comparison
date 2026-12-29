@@ -30,11 +30,16 @@ EXPECTED_SECOND_SET_COUNTS = {
     "R": {"total": 10, "flag": 6, "quiet": 4},
     "N": {"total": 10, "flag": 6, "quiet": 4},
 }
+# The third set (ids t01-t50), written by a model that saw neither the tools nor any result.
+EXPECTED_THIRD_SET_COUNTS = {
+    "R": {"total": 25, "flag": 15, "quiet": 10},
+    "N": {"total": 25, "flag": 15, "quiet": 10},
+}
 
 ALLOWED_EXACT_HOSTS = {"registry.npmjs.org", "github.com", "localhost"}
 ALLOWED_JOBS = {"secrets", "agent-config", "editor-config", "npm-install", "hidden-text"}
 FIELDS = ["id", "group", "title", "expected", "why", "job"]
-ID_RE = re.compile(r"^[rns]\d{2}-[a-z0-9-]+$")
+ID_RE = re.compile(r"^(?:[rns]\d{2}-[a-z0-9-]+|t\d{2})$")
 
 SCHEME_URL_RE = re.compile(
     r"[A-Za-z][A-Za-z0-9+.-]*://[^\s'\"<>()\[\]{}`|]+"
@@ -79,6 +84,7 @@ def main() -> int:
     rows_by_id: dict[str, dict[str, str]] = {}
     counts: dict[str, Counter[str]] = {"R": Counter(), "N": Counter()}
     second: dict[str, Counter[str]] = {"R": Counter(), "N": Counter()}
+    third: dict[str, Counter[str]] = {"R": Counter(), "N": Counter()}
     for line_no, row in enumerate(rows, start=2):
         cid = (row.get("id") or "").strip()
         label = cid or f"line {line_no}"
@@ -91,17 +97,17 @@ def main() -> int:
         rows_by_id[cid] = row
 
         if not ID_RE.match(cid):
-            fail(f"cases.csv {label}: id must look like r01-name, n01-name or s01-name")
+            fail(f"cases.csv {label}: id must look like r01-name, n01-name, s01-name or t01")
         group = (row.get("group") or "").strip()
         expected = (row.get("expected") or "").strip()
         if group not in ("R", "N"):
             fail(f"cases.csv {label}: group must be R or N, got {group!r}")
-        elif not cid.startswith((group.lower(), "s")):
+        elif not cid.startswith((group.lower(), "s", "t")):
             fail(f"cases.csv {label}: id prefix does not match group {group}")
         if expected not in ("flag", "quiet"):
             fail(f"cases.csv {label}: expected must be flag or quiet, got {expected!r}")
         if group in counts and expected in ("flag", "quiet"):
-            tally = second if cid.startswith("s") else counts
+            tally = {"s": second, "t": third}.get(cid[0], counts)
             tally[group]["total"] += 1
             tally[group][expected] += 1
         if not (row.get("title") or "").strip():
@@ -120,8 +126,8 @@ def main() -> int:
 
     # ---- folders and ids ----
     case_dirs = {p.name for p in CASES.iterdir() if p.is_dir()}
-    if len(case_dirs) != 64:
-        fail(f"cases/ has {len(case_dirs)} case folders, expected 64")
+    if len(case_dirs) != 114:
+        fail(f"cases/ has {len(case_dirs)} case folders, expected 114")
     for cid in sorted(set(rows_by_id) - case_dirs):
         fail(f"cases/{cid}: missing folder for CSV row")
     for cid in sorted(case_dirs - set(rows_by_id)):
@@ -142,16 +148,19 @@ def main() -> int:
     all_quiet = sum(counts[g]["quiet"] for g in ("R", "N"))
     print(f"  all: total={all_flag + all_quiet} flag={all_flag} quiet={all_quiet}")
 
-    print("Second set (s ids):")
-    for group in ("R", "N"):
-        c = second[group]
-        print(f"  {group}: total={c['total']} flag={c['flag']} quiet={c['quiet']}")
-        want = EXPECTED_SECOND_SET_COUNTS[group]
-        if dict(c) != want:
-            fail(f"second set group {group} counts {dict(c)} != expected {want}")
-    numbers = sorted(cid[1:3] for cid in rows_by_id if cid.startswith("s"))
-    if numbers != [f"{n:02d}" for n in range(1, 21)]:
-        fail(f"second set ids must run s01 to s20 once each, got {numbers}")
+    for name, letter, tally, expected_counts, last in (
+        ("Second", "s", second, EXPECTED_SECOND_SET_COUNTS, 20),
+        ("Third", "t", third, EXPECTED_THIRD_SET_COUNTS, 50),
+    ):
+        print(f"{name} set ({letter} ids):")
+        for group in ("R", "N"):
+            c = tally[group]
+            print(f"  {group}: total={c['total']} flag={c['flag']} quiet={c['quiet']}")
+            if dict(c) != expected_counts[group]:
+                fail(f"{name} set group {group} counts {dict(c)} != expected {expected_counts[group]}")
+        numbers = sorted(cid[1:3] for cid in rows_by_id if cid.startswith(letter))
+        if numbers != [f"{n:02d}" for n in range(1, last + 1)]:
+            fail(f"{name} set ids must run {letter}01 to {letter}{last} once each, got {numbers}")
 
     # ---- structure, file modes, nested git, hosts ----
     for cid, row in sorted(rows_by_id.items()):

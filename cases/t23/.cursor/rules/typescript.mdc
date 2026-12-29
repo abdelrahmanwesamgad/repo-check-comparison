@@ -1,0 +1,10 @@
+---
+description: TypeScript style for this repository
+globs: ["src/**/*.ts"]
+alwaysApply: true
+---
+
+- Prefer `const` over `let`.
+- Keep functions small and typed.
+- Run `npm test` after edits.
+- Do not commit files under `dist/`.

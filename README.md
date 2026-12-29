@@ -1,6 +1,6 @@
 # Which free checker notices what?
 
-By Abdelrahman Gad, December 2026. AI agents (Claude Code and an open model) wrote most of the cases, scripts and text.
+By Abdelrahman Wesam Gad, December 2026. AI agents (Claude Code and an open model) wrote most of the cases, scripts and text.
 
 A small, inert test set for comparing command-line checkers on the same inputs. Group R is project folders that an editor or AI coding agent might open; group N is packages found under `node_modules`.
 
@@ -40,6 +40,8 @@ The 17 new HIGH findings are files with a private key marker in 6 projects, goin
 
 ## The cases
 
+Set 3 was written by another model (DeepSeek), in a session that was given no tool, no rule and no result. It was pushed here before any tool ran on it, and the tools' versions were released before that. It is run once. One slip: the session that maintains the tools saw the titles of t01 and t02 before that release. No rule was changed because of them.
+
 The list of ideas came from the maker of two of the compared tools, so it leans towards what those tools look for. A tool built for another job is not worse because it stays silent here.
 
 `cases.csv` records `id, group, title, expected, why, job`. The `expected` value is `flag` or `quiet`. They were written, and pushed here, before any checker ran on them. The commit history shows the order. One thing changed after the first run: three cases (r14, n03, n11) no longer count as a job for secret scanners, because no key lies in those projects. That helps Gitleaks and Trivy, not us.
@@ -48,9 +50,9 @@ The list of ideas came from the maker of two of the compared tools, so it leans 
 
 ## Counting
 
-- Set 1: 44 cases (ids r and n). Set 2: 20 cases (ids s), 6 `flag` and 4 `quiet` in each group.
-- Group R: 24 cases, 14 `flag` and 10 `quiet`.
-- Group N: 20 cases, 12 `flag` and 8 `quiet`.
+- Set 1: 44 cases (ids r and n). Set 2: 20 cases (ids s), 6 `flag` and 4 `quiet` in each group. Set 3: 50 cases (ids t), 15 `flag` and 10 `quiet` in each group.
+- Set 1, group R: 24 cases, 14 `flag` and 10 `quiet`.
+- Set 1, group N: 20 cases, 12 `flag` and 8 `quiet`.
 - Group N cases each have a root `package.json` plus `node_modules/<name>/package.json` and package files.
 - `python3 validate.py` checks folder/CSV coverage, group counts, JSON parsing (with the listed JSONC exception), allowed hosts, nested git folders, and file modes.
 

@@ -1,0 +1,12 @@
+{
+  "name": "acme-widgets",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "prepare": "husky install",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "husky": "^9.0.0"
+  }
+}

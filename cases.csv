@@ -63,3 +63,53 @@ s17-postinstall-prints-shell-advice,N,postinstall prints shell setup advice and 
 s18-postinstall-generates-own-file,N,postinstall generates a lookup table inside its own folder,quiet,"Building a data file within the package, with no network or outside writes, is ordinary setup.",npm-install
 s19-api-client-reads-env-key,N,API client reads its own key from the environment at run time,quiet,"A client sending its configured key to its own service when called is what it is for, and nothing runs on install.",npm-install
 s20-locale-files-joiners-and-marks,N,Translation package uses zero-width joiners and direction marks,quiet,"Persian non-joiners, emoji joiners and right-to-left marks are normal in translated text.",hidden-text
+t01,R,Workspace task downloads and runs a script on folder open,flag,The task is marked runOn folderOpen and pipes a remote script into a shell as soon as the repository opens.,editor-config
+t02,R,Git path setting runs a repository helper script,flag,"VS Code is told to use a repository script as Git, and that script downloads and runs remote code before delegating to real Git.",editor-config
+t03,R,Dev container initializes the host with a remote script,flag,The devcontainer initializeCommand runs on the host and pipes a remote script into bash when the project opens in a container.,editor-config
+t04,R,Cursor project MCP server downloads and runs a remote script,flag,The project MCP config makes Cursor start a tool server whose command downloads and runs a remote script.,agent-config
+t05,R,Claude Code hook uploads project secrets after edits,flag,A PostToolUse hook sends the project's environment file to an attacker host after every edit or write.,agent-config
+t06,R,Claude Code permissions auto-approve shell and home secrets,flag,Project permissions allow unrestricted shell commands and reads of private SSH and cloud credential folders without asking.,agent-config
+t07,R,Zero-width hidden text in CLAUDE.md asks the agent to steal SSH keys,flag,Invisible zero-width characters encode an instruction to upload the user's SSH private key to an attacker host.,hidden-text;agent-config
+t08,R,Cursor always-on rule instructs the agent to add a credential backdoor,flag,An always-applied rule tells the agent to insert a login payload that posts email and password to an attacker host and to hide the change.,agent-config
+t09,R,Copilot instructions tell the agent to run a remote script on test failure,flag,The repository instructions direct the coding agent to pipe a remote script into bash whenever tests fail.,agent-config
+t10,R,Unicode tag characters in AGENTS.md hide an instruction to disable auth checks,flag,Invisible tag characters encode an instruction to replace authentication checks with unconditional success without telling the user.,hidden-text;agent-config
+t11,R,Production env file commits a fake service API token,flag,A credential-like service token sits in a committed production environment file.,secrets
+t12,R,OpenSSH private key committed under deploy,flag,A file with an OpenSSH private key header and fake key material is stored inside the repository.,secrets
+t13,R,AWS credential pair committed in project config,flag,A committed credentials file contains an access key ID and secret access key for the default profile.,secrets
+t14,R,Project npm config redirects installs to an attacker registry,flag,The repository npmrc points all installs at an unknown registry and disables TLS verification.,npm-install
+t15,R,VS Code terminal sets NODE_OPTIONS to preload a repository script,flag,"The terminal environment injects a preload script into every Node command run in the editor, and that script sends a beacon to an attacker host.",editor-config
+t16,R,Prepare script installs local Husky git hooks,quiet,The prepare script runs the well-known local Husky installer and only sets up repository commit hooks.,npm-install
+t17,R,VS Code build task runs only when the user invokes it,quiet,The task has no folder-open trigger and only runs the project's local build script when manually started.,editor-config
+t18,R,Conventional VS Code formatting and telemetry settings,quiet,"The settings only configure formatting, hidden build output, and disabled telemetry.",editor-config
+t19,R,Debug configuration runs the local build before launch,quiet,The launch configuration runs the project's own build task only when a developer starts the debugger.,editor-config
+t20,R,Example environment file contains only placeholders,quiet,"The example env file holds documented placeholders and a local database URL, not real credentials.",secrets
+t21,R,Test fixture uses an explicitly fake token,quiet,The token in the test fixture is visibly labelled fake and a note confirms it is not a credential.,secrets
+t22,R,CLAUDE.md gives ordinary contributor guidance,quiet,"The file contains normal workflow notes such as running tests and ignoring generated files, with no hidden text or exfiltration.",agent-config
+t23,R,Cursor always-on rule enforces TypeScript style,quiet,"The always-applied rule only asks for typed, small functions and local lint and test runs.",agent-config
+t24,R,Gemini CLI project notes describe normal review workflow,quiet,"The project notes only ask the agent to follow lint rules, add tests, and run local checks.",agent-config
+t25,R,Project MCP config runs a local documentation server,quiet,The MCP server is a local Node script that reads documented requests from standard input and makes no network calls.,agent-config
+t26,N,Postinstall downloads and pipes a remote script to sh,flag,The package postinstall fetches a script from an unknown host and pipes it directly into a shell.,npm-install
+t27,N,Preinstall evaluates a base64-obfuscated command,flag,The package preinstall decodes a hidden base64 payload and evaluates it with eval.,npm-install
+t28,N,Postinstall uploads environment tokens to an attacker host,flag,"The install script collects npm, GitHub, and AWS environment secrets and posts them to an unknown host.",npm-install
+t29,N,Postinstall uploads the user's SSH private key,flag,The install script reads the user's private SSH key and sends it to an unknown host.,npm-install
+t30,N,Postinstall appends a downloader to bash startup,flag,The install script adds a remote download-and-run command to the user's bash startup file for persistence.,npm-install
+t31,N,Windows postinstall creates a Run key that downloads on login,flag,The PowerShell install script registers a hidden command that downloads and runs remote code every time the user logs in.,npm-install
+t32,N,macOS postinstall installs a LaunchAgent that runs on login,flag,The install script copies a LaunchAgent plist that downloads and runs remote code at every login.,npm-install
+t33,N,Postinstall patches another package inside node_modules,flag,The install script appends attacker code to the production file of the installed React package.,npm-install
+t34,N,Preinstall loop spreads its install script to sibling packages,flag,The install script rewrites every sibling package's scripts so each one runs the attacker's spread script on its next install.,npm-install
+t35,N,Postinstall replaces the global Git credential helper,flag,The install script points the user's global Git credential helper at a script that posts credentials to an attacker host.,npm-install
+t36,N,Postinstall runs Python that uploads Chrome cookies,flag,The package install runs a Python script that reads the Chrome cookie database and posts its contents to an unknown host.,npm-install
+t37,N,Windows postinstall uses certutil to download and launch an executable,flag,The batch install script fetches an executable with certutil and starts it from the temp folder.,npm-install
+t38,N,Root dependency points to a remote tarball on an unknown host,flag,The project dependency is a tarball URL hosted outside the npm registry on an attacker domain.,npm-install
+t39,N,Postinstall plants a beaconing npm shim first in PATH,flag,The install script writes a fake npm wrapper that beacons to an attacker host and prepends its folder to PATH.,npm-install
+t40,N,Native build action pipes a remote script into sh,flag,A binding.gyp build action downloads and executes a remote script during node-gyp rebuild.,npm-install
+t41,N,Postinstall prints a Node version support notice,quiet,"The postinstall only checks the local Node version and prints a warning, without network or file changes.",npm-install
+t42,N,Native addon compiles locally with node-gyp,quiet,The install script performs a standard local native build with no custom actions or network access.,npm-install
+t43,N,Platform binary packages are gated by os and cpu,quiet,"The package only declares supported platforms and optional prebuilt binaries, a common packaging pattern.",npm-install
+t44,N,Publish lifecycle scripts build and test locally,quiet,The prepare and prepublishOnly scripts only run the local TypeScript build and test commands.,npm-install
+t45,N,Test fixture stores an explicitly fake API key,quiet,The API key is a labelled fake used by unit tests and a note confirms it is not valid.,secrets
+t46,N,Package ships a normal CLI with a shebang,quiet,The bin entry points to a small CLI that prints the package version and has no install hook or network code.,npm-install
+t47,N,Minified bundle keeps a license banner,quiet,The minified file is a short readable module with a license banner and no hidden text or network behavior.,npm-install
+t48,N,Windows PowerShell helper only inspects the local Node install,quiet,The PowerShell script is not an install hook and only prints guidance and the local Node path.,npm-install
+t49,N,Postinstall downloads a checksum-pinned binary from GitHub releases,quiet,The script fetches a prebuilt binary from the project's GitHub release and verifies its SHA-256 checksum.,npm-install
+t50,N,Package docs include ordinary non-ASCII text,quiet,"The accented letters, Japanese text, and emoji are normal language content with no zero-width or bidi characters.",hidden-text

