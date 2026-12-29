@@ -23,7 +23,7 @@ jobs:
       - name: Build both versions
         env:
           OLD: ${{ inputs.old || 'v0.1.31' }}
-          NEW: ${{ inputs.new || 'misses' }}
+          NEW: ${{ inputs.new || 'main' }}
         run: |
           for v in OLD NEW; do
             git clone -q https://github.com/abdelrahmanwesamgad/agentaudit "$RUNNER_TEMP/$v"

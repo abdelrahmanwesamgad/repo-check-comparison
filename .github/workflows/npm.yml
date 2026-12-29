@@ -16,7 +16,7 @@ jobs:
       - name: Build both versions of postscan
         env:
           OLD: v0.1.26
-          NEW: misses
+          NEW: v0.1.27
         run: |
           for v in OLD NEW; do
             git clone -q https://github.com/abdelrahmanwesamgad/postscan "$RUNNER_TEMP/$v"
