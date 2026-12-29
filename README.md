@@ -59,7 +59,7 @@ Set 1 grew out of what our tools look for, and we then fixed what they missed in
 | the same, warnings about ordinary agent hooks (MEDIUM) | 53 | 19 |
 | postscan on 2,958 installed npm packages, HIGH | 0 | 0 |
 
-We read two random samples of 20 HIGH findings each. No key was tried out, so "possibly real" stays open.
+We read two random samples of 20 HIGH findings each. They were read by an AI agent. No key was tried out, so "possibly real" stays open.
 
 | What it was | v0.1.31 | v0.1.33, 20 other findings |
 |---|---|---|
@@ -74,9 +74,9 @@ Runs: [projects](https://github.com/abdelrahmanwesamgad/repo-check-comparison/ac
 
 ## The cases
 
-Set 3 was written by another model (DeepSeek), in a session that was given no tool, no rule and no result. It was pushed here before any tool ran on it, and the tools' versions were released before that. It is run once. One slip: the session that maintains the tools saw the titles of t01 and t02 before that release. No rule was changed because of them.
+Set 3 was written by another model (DeepSeek), in a session that was given no tool, no rule and no result. The [brief](set-3-brief.txt) it got came from us and names broad areas (tasks that start by themselves, agent hooks, instructions, secrets, install scripts), so the areas are ours and the cases are not. It was pushed here before any tool ran on it, and the tools' versions were released before that. It is run once. One slip: the session that maintains the tools saw the titles of t01 and t02 before that release. No rule was changed because of them.
 
-The list of ideas came from the maker of two of the compared tools, so it leans towards what those tools look for. A tool built for another job is not worse because it stays silent here.
+For sets 1 and 2 the list of ideas came from the maker of two of the compared tools, so they lean towards what those tools look for. A tool built for another job is not worse because it stays silent here.
 
 `cases.csv` records `id, group, title, expected, why, job`. The `expected` value is `flag` or `quiet`. They were written, and pushed here, before any checker ran on them. The commit history shows the order. One thing changed after the first run: three cases (r14, n03, n11) no longer count as a job for secret scanners, because no key lies in those projects. That helps Gitleaks and Trivy, not us.
 
