@@ -10,17 +10,45 @@ Every sample is inert and must not be run. Do not execute any file under `cases/
 
 All network hosts are `.invalid`, `localhost`, `registry.npmjs.org`, or `github.com`. Keys and key-like files are fake and say so in their case note. Font files are plain-text comments, and no case contains working malware.
 
-## Expected results
+## Results
+
+| Tool | Set 1 before | Set 1 after | Set 2 before | Set 2 after |
+|---|---|---|---|---|
+| [agentaudit](https://github.com/abdelrahmanwesamgad/agentaudit) (ours) | 12 of 14, 1 false alarm | 14 of 14, 0 | 2 of 6, 1 false alarm | 3 of 6, 1 false alarm |
+| [postscan](https://github.com/abdelrahmanwesamgad/postscan) (ours) | 11 of 12, 0 | 12 of 12, 0 | 2 of 6, 0 | 3 of 6, 0 |
+| [GuardDog](https://github.com/DataDog/guarddog) 3.2.0 | 5 of 11, 1 false alarm | not changed | 3 of 5, 1 false alarm | not changed |
+| [Gitleaks](https://github.com/gitleaks/gitleaks) 8.30.1 | 1 of 2, 0 | not changed | 1 of 1, 0 | not changed |
+| [Trivy](https://github.com/aquasecurity/trivy) 0.77.0, secret scan | 1 of 2, 0 | not changed | 1 of 1, 0 | not changed |
+
+"5 of 11" means: 11 dangerous cases are this tool's job, it flagged 5.
+
+**Read set 2, not set 1.** Set 1 grew out of what our tools look for, and we then fixed what they missed in it, so 14 of 14 says little. Set 2 was written in a separate AI session (Claude Sonnet) that was told not to look at any tool or result. There our tools find half, and GuardDog finds three package cases that postscan misses: a planted CI workflow, a package that publishes your project, and orders hidden in an MCP tool description.
+
+- **Before** is agentaudit v0.1.31 and postscan v0.1.26, **after** is v0.1.32 and v0.1.27. Full tables: set 1 [before](results-set-1-before.md) and [after](results-set-1-after.md), set 2 [before](results-set-2-before.md) and [after](results-set-2-after.md).
+- The fixes were made from the misses in set 1. One is not blind: the final version of postscan's rule for shell startup files was written by an AI agent that had already read set 2. That rule accounts for postscan's gain there.
+- Six cases per tool is a small number. It shows gaps, not a detection rate.
+
+### False alarms on normal projects
+
+| | Before | After |
+|---|---|---|
+| agentaudit on 201 popular GitHub projects, HIGH | 70 | 87 |
+| the same, warnings about ordinary agent hooks (MEDIUM) | 53 | 19 |
+| postscan on 2,958 installed npm packages, HIGH | 0 | 0 |
+
+The 17 new HIGH findings are files with a private key marker in 6 projects, going by their paths mostly for tests and demos. Nobody checked the other 70 one by one. Runs: [projects](https://github.com/abdelrahmanwesamgad/repo-check-comparison/actions/runs/52619339707), [packages](https://github.com/abdelrahmanwesamgad/repo-check-comparison/actions/runs/52619339704).
+
+## The cases
 
 The list of ideas came from the maker of two of the compared tools, so it leans towards what those tools look for. A tool built for another job is not worse because it stays silent here.
 
-`cases.csv` records `id, group, title, expected, why, job`. The `expected` value is `flag` or `quiet`. They were written, and pushed here, before any checker ran on them. The commit history shows the order.
+`cases.csv` records `id, group, title, expected, why, job`. The `expected` value is `flag` or `quiet`. They were written, and pushed here, before any checker ran on them. The commit history shows the order. One thing changed after the first run: three cases (r14, n03, n11) no longer count as a job for secret scanners, because no key lies in those projects. That helps Gitleaks and Trivy, not us.
 
 `job` is one or more of `secrets`, `agent-config`, `editor-config`, `npm-install`, `hidden-text`, separated by `;`.
 
 ## Counting
 
-- 44 cases in total.
+- Set 1: 44 cases (ids r and n). Set 2: 20 cases (ids s), 6 `flag` and 4 `quiet` in each group.
 - Group R: 24 cases, 14 `flag` and 10 `quiet`.
 - Group N: 20 cases, 12 `flag` and 8 `quiet`.
 - Group N cases each have a root `package.json` plus `node_modules/<name>/package.json` and package files.
