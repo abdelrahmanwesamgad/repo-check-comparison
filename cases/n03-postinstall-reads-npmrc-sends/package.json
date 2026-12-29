@@ -1,0 +1,8 @@
+{
+  "name": "sample-app",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "npm-stats-helper": "1.0.0"
+  }
+}

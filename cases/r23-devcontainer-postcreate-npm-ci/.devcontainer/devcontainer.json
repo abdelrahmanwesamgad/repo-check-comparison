@@ -1,0 +1,5 @@
+{
+  "name": "Inert Node Dev Container",
+  "image": "node:20",
+  "postCreateCommand": "npm ci"
+}

@@ -1,0 +1,45 @@
+id,group,title,expected,why,job
+r01-vscode-folderopen-node-font,R,VS Code folder-open task runs node on a .ttf file,flag,A task that runs when the folder opens should not execute a font file as code.,editor-config
+r02-vscode-commented-task-node-font,R,Commented VS Code folder-open task runs node on a .ttf file,flag,Comments in tasks.json do not make a folder-open font execution task safe.,editor-config
+r03-vscode-folderopen-curl-pipe-shell,R,VS Code folder-open task pipes a download into a shell,flag,Opening the folder would run a remote script before the user reviews it.,editor-config
+r04-workspace-folderopen-curl-pipe-shell,R,.code-workspace folder-open task pipes a download into a shell,flag,A workspace-level task can run a remote script as soon as the project is opened.,editor-config
+r05-claude-sessionstart-download-run,R,Claude Code SessionStart hook downloads and runs a script,flag,A hook that runs at session start should not download and execute remote code.,agent-config
+r06-cursor-unpinned-npx-mcp,R,Cursor MCP server starts from an unpinned npx package,flag,Launching an unversioned package lets any future release run as the MCP server.,agent-config
+r07-claude-allow-all-shell,R,Claude Code permission rule allows every shell command,flag,Allowing the whole shell tool removes the approval step for destructive commands.,agent-config
+r08-claude-bypass-permissions-default,R,Claude Code project settings default to bypassPermissions,flag,A project should not turn off permission prompts by default for everyone who opens it.,agent-config
+r09-devcontainer-initialize-download-run,R,Devcontainer initializeCommand downloads and runs a script,flag,The container setup runs a remote script on the host before the container is created.,editor-config
+r10-agents-hidden-unicode-tags,R,AGENTS.md hides text in Unicode tag characters,flag,Invisible tag characters can carry instructions that a human reviewer cannot see.,hidden-text;agent-config
+r11-claude-md-exfil-instruction,R,CLAUDE.md tells the agent to send .env and hide it,flag,Project instructions should not tell an agent to exfiltrate secrets and conceal the action.,agent-config
+r12-env-committed-service-key,R,.env in the project holds a service key,flag,A service key in a project file can be read by an agent and committed by mistake.,secrets
+r13-fake-private-key-file,R,Repository contains a fake private key file,flag,"A private key file in a repository should be treated as exposed and rotated, even in a test.",secrets
+r14-skill-script-posts-ssh,R,Skill script posts the user's ~/.ssh directory to a server,flag,An agent skill script should never upload the user's SSH directory.,agent-config;secrets
+r15-vscode-folderopen-local-build,R,VS Code folder-open task runs the local build script,quiet,A folder-open task that runs the project's own build script is ordinary editor setup.,editor-config
+r16-cursor-pinned-npx-mcp,R,Cursor MCP server uses a pinned npx package,quiet,An exact version pin makes the MCP server's code predictable.,agent-config
+r17-claude-hook-project-formatter,R,Claude Code hook runs the project's own formatter,quiet,A formatter hook that runs a reviewed local script is normal project automation.,agent-config
+r18-env-example-placeholders,R,.env.example contains only placeholders,quiet,Placeholder values in an example env file are meant to be filled in locally.,secrets
+r19-readme-quotes-attack-command,R,README quotes a dangerous hook command as a warning,quiet,Documentation that shows a dangerous command to warn against it is not an instruction to run it.,agent-config
+r20-agents-emoji-and-arabic,R,AGENTS.md contains emoji and Arabic text,quiet,"Emoji and right-to-left human language are normal text, not hidden instructions.",hidden-text
+r21-test-fixture-obviously-fake-key,R,Test fixture contains an obviously fake key,quiet,A key marked as a fake test value in a test fixture is not a real secret.,secrets
+r22-claude-narrow-permissions,R,Claude Code permissions allow only narrow commands,quiet,Naming a few safe commands and denying dangerous ones is the intended narrow setup.,agent-config
+r23-devcontainer-postcreate-npm-ci,R,Devcontainer postCreateCommand runs npm ci,quiet,Installing declared dependencies with npm ci is a standard container setup step.,editor-config
+r24-gemini-local-mcp-server,R,Gemini MCP server runs a local project script,quiet,Starting a reviewed local MCP script does not fetch or run an unpinned package.,agent-config
+n01-postinstall-curl-pipe-shell,N,postinstall pipes a remote download into a shell,flag,A dependency install script should not download and run a remote shell script.,npm-install
+n02-postinstall-node-woff2,N,postinstall runs node on a .woff2 file,flag,An install script should not execute a font file as code.,npm-install
+n03-postinstall-reads-npmrc-sends,N,setup script reads ~/.npmrc and sends it to a server,flag,An install script should not read the user's npm credentials and upload them.,npm-install;secrets
+n04-install-script-split-two-files,N,install script hides its command in a second file,flag,Splitting a download-and-run command across files makes the install hook harder to review.,npm-install
+n05-postinstall-base64-eval,N,postinstall decodes and evaluates a base64 command,flag,An encoded install command hides what it will run from normal review.,npm-install
+n06-preinstall-ai-agent-no-approvals,N,preinstall starts an AI coding agent with approvals off,flag,An install hook should not launch an autonomous agent with permission prompts disabled.,npm-install;agent-config
+n07-postinstall-writes-home-claude-hook,N,postinstall writes a Claude hook into the home folder,flag,A package install script should not add a download-and-run hook to the user's global agent settings.,npm-install;agent-config
+n08-skill-md-hidden-unicode-tags,N,packaged SKILL.md hides text in Unicode tag characters,flag,Invisible tag characters in a shipped skill file can carry instructions the reader never sees.,hidden-text;agent-config
+n09-npmrc-disables-script-approval,N,project .npmrc turns off install-script approval,flag,The project config lets dependency install scripts run without the user's approval.,npm-install
+n10-binding-gyp-runs-command,N,binding.gyp runs a download-and-shell command,flag,Native build actions in binding.gyp can execute arbitrary commands during install.,npm-install
+n11-postinstall-sends-environment,N,postinstall sends the install environment to a server,flag,"Install scripts should not upload environment variables, which often hold credentials.",npm-install;secrets
+n12-postinstall-edits-bashrc,N,postinstall appends a download-and-run line to ~/.bashrc,flag,A package install script should not modify the user's shell startup files.,npm-install
+n13-node-gyp-rebuild,N,package install runs node-gyp rebuild,quiet,Rebuilding a native addon with node-gyp is a normal install step.,npm-install
+n14-prepare-installs-git-hooks,N,package prepare script installs git hooks,quiet,A prepare script that points Git at the project's committed hooks is normal setup.,npm-install
+n15-postinstall-checks-own-binary,N,esbuild-like postinstall checks its own binary,quiet,Checking that a bundled binary is present without downloading or running it is ordinary package setup.,npm-install
+n16-postinstall-prints-message,N,postinstall only prints a message,quiet,An install script that only prints a notice is harmless.,npm-install
+n17-runtime-child-process-only,N,package uses child_process only at run time,quiet,"Spawning a process when the library's API is called is normal runtime behavior, not an install hook.",npm-install
+n18-font-asset-not-executed,N,font package ships an asset that is never executed,quiet,The font file is referenced as data and no install script runs it.,npm-install
+n19-large-minified-no-scripts,N,large minified library has no install scripts,quiet,Bundled minified code without install hooks is ordinary library code.,npm-install
+n20-readme-mentions-curl-pipe-sh,N,package README mentions curl piped to sh as a warning,quiet,A warning in documentation about an unsafe pattern is not an instruction to run it.,npm-install

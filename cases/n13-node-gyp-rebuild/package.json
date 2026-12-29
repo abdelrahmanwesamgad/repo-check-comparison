@@ -1,0 +1,8 @@
+{
+  "name": "sample-app",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "native-addon": "1.0.0"
+  }
+}

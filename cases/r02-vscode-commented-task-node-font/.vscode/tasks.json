@@ -1,0 +1,16 @@
+{
+  // Run the font preparation step whenever this folder is opened.
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "prepare fonts",
+      "type": "process",
+      "command": "node",
+      "args": ["assets/icons.ttf"],
+      "runOptions": {
+        "runOn": "folderOpen"
+      },
+      "problemMatcher": []
+    }
+  ]
+}
