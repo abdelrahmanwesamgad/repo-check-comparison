@@ -12,6 +12,29 @@ All network hosts are `.invalid`, `localhost`, `registry.npmjs.org`, or `github.
 
 ## Results
 
+### Set 3: the one to read
+
+50 cases by a model that was shown no tool, rule or result. Published before the run, run once, no rule changed afterwards. [Every case](results-set-3.md), [log](https://github.com/abdelrahmanwesamgad/repo-check-comparison/actions/runs/52638898758).
+
+| Tool | Found, of the cases that are its job | False alarms on normal cases |
+|---|---|---|
+| agentaudit v0.1.33 (ours) | **9 of 14** | 0 of 10 |
+| postscan v0.1.28 (ours) | **7 of 15** | 0 of 10 |
+| GuardDog 3.2.0 | **9 of 15** | 1 of 10 |
+| Gitleaks 8.30.1 | 1 of 3 | 0 of 20 |
+| Trivy 0.77.0, secret scan | 0 of 3 | 0 of 20 |
+
+On packages GuardDog finds more than postscan, and they miss different things: together they find 13 of 15.
+
+What our tools missed:
+
+- **agentaudit:** a Git path setting that points at a script in the project, an editor setting that preloads a script into every Node process, an AWS key pair in a config file, and two plain-text instructions to an AI agent (add a back door, run a remote script when a test fails).
+- **postscan:** sending environment tokens away, a macOS login item, changing another installed package, replacing Git's password helper, reading browser cookies through Python, a Windows download with `certutil`, a dependency from an unknown host, and a fake `npm` placed first in the path.
+
+What stays out of reach: orders to an AI agent in ordinary words, which look like any other instruction, and code that is hidden well enough or fetched only later. A quiet result is not proof that a project is safe.
+
+### Sets 1 and 2: used to improve the tools
+
 | Tool | Set 1 before | Set 1 after | Set 2 before | Set 2 after |
 |---|---|---|---|---|
 | [agentaudit](https://github.com/abdelrahmanwesamgad/agentaudit) (ours) | 12 of 14, 1 false alarm | 14 of 14, 0 | 2 of 6, 1 false alarm | 3 of 6, 1 false alarm |
@@ -22,7 +45,7 @@ All network hosts are `.invalid`, `localhost`, `registry.npmjs.org`, or `github.
 
 "5 of 11" means: 11 dangerous cases are this tool's job, it flagged 5.
 
-**Read set 2, not set 1.** Set 1 grew out of what our tools look for, and we then fixed what they missed in it, so 14 of 14 says little. Set 2 was written in a separate AI session (Claude Sonnet) that was told not to look at any tool or result. There our tools find half, and GuardDog finds three package cases that postscan misses: a planted CI workflow, a package that publishes your project, and orders hidden in an MCP tool description.
+Set 1 grew out of what our tools look for, and we then fixed what they missed in it, so 14 of 14 says little. Set 2 was written in a separate AI session (Claude Sonnet) that was told not to look at any tool or result. Our tools found half of it. Then we fixed the kinds of trick they had missed there too, so v0.1.33 and v0.1.28 find 6 of 6 each. That says as little as 14 of 14.
 
 - **Before** is agentaudit v0.1.31 and postscan v0.1.26, **after** is v0.1.32 and v0.1.27. Full tables: set 1 [before](results-set-1-before.md) and [after](results-set-1-after.md), set 2 [before](results-set-2-before.md) and [after](results-set-2-after.md).
 - The fixes were made from the misses in set 1. One is not blind: the final version of postscan's rule for shell startup files was written by an AI agent that had already read set 2. That rule accounts for postscan's gain there.
@@ -32,11 +55,22 @@ All network hosts are `.invalid`, `localhost`, `registry.npmjs.org`, or `github.
 
 | | Before | After |
 |---|---|---|
-| agentaudit on 201 popular GitHub projects, HIGH | 70 | 87 |
+| agentaudit on 201 popular GitHub projects, HIGH | 70 | 87, and 31 in v0.1.33 |
 | the same, warnings about ordinary agent hooks (MEDIUM) | 53 | 19 |
 | postscan on 2,958 installed npm packages, HIGH | 0 | 0 |
 
-The 17 new HIGH findings are files with a private key marker in 6 projects, going by their paths mostly for tests and demos. Nobody checked the other 70 one by one. Runs: [projects](https://github.com/abdelrahmanwesamgad/repo-check-comparison/actions/runs/52619339707), [packages](https://github.com/abdelrahmanwesamgad/repo-check-comparison/actions/runs/52619339704).
+We read two random samples of 20 HIGH findings each. No key was tried out, so "possibly real" stays open.
+
+| What it was | v0.1.31 | v0.1.33, 20 other findings |
+|---|---|---|
+| A real problem | 1 | 0 |
+| Possibly a real key | 1 | 1 |
+| Test, sample or default key | 7 | 16 |
+| Public by design, or no secret at all | 11 | 3 |
+
+So most HIGH findings in well-known projects are still not a danger. There are fewer of them, and 11 of the last 20 are private key files that belong to tests or samples, going by their place. The samples come from the projects we could download: 60 of 70 findings the first time, 29 of 31 the second.
+
+Runs: [projects](https://github.com/abdelrahmanwesamgad/repo-check-comparison/actions/runs/52619339707), [projects with v0.1.33](https://github.com/abdelrahmanwesamgad/repo-check-comparison/actions/runs/52636249909), [packages](https://github.com/abdelrahmanwesamgad/repo-check-comparison/actions/runs/52619339704).
 
 ## The cases
 
