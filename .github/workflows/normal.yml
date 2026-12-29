@@ -1,0 +1,49 @@
+name: Normal projects
+on:
+  workflow_dispatch:
+    inputs:
+      old: {description: agentaudit before (tag or commit), default: v0.1.31}
+      new: {description: agentaudit after (tag or commit), default: main}
+  push:
+    paths: [normal/**, .github/workflows/normal.yml]
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build both versions
+        env:
+          OLD: ${{ inputs.old || 'v0.1.31' }}
+          NEW: ${{ inputs.new || 'misses' }}
+        run: |
+          for v in OLD NEW; do
+            git clone -q https://github.com/abdelrahmanwesamgad/agentaudit "$RUNNER_TEMP/$v"
+            git -C "$RUNNER_TEMP/$v" checkout -q "${!v}" || git -C "$RUNNER_TEMP/$v" checkout -q "origin/${!v}"
+            git -C "$RUNNER_TEMP/$v" log -1 --format="$v %H"
+            (cd "$RUNNER_TEMP/$v" && cargo build -q --release)
+          done
+      - run: bash normal/run.sh "$RUNNER_TEMP/OLD/target/release/agentaudit" "$RUNNER_TEMP/NEW/target/release/agentaudit" ${{ matrix.part }} 8 > part-${{ matrix.part }}.jsonl
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: part-${{ matrix.part }}
+          path: part-*.jsonl
+  sum:
+    needs: scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5.0.0
+        with:
+          merge-multiple: true
+      - run: python3 normal/sum.py part-*.jsonl | tee -a "$GITHUB_STEP_SUMMARY"
