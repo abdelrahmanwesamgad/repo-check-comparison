@@ -53,6 +53,8 @@ Set 1 grew out of what our tools look for, and we then fixed what they missed in
 
 ### False alarms on normal projects
 
+The table counts all findings. What they were is only known for the samples below.
+
 | | Before | After |
 |---|---|---|
 | agentaudit on 201 popular GitHub projects, HIGH | 70 | 87, and 31 in v0.1.33 |
